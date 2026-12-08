@@ -6,8 +6,10 @@ use App\Enums\FeeKind;
 use App\Models\Commission;
 use App\Models\Enrollment;
 use App\Models\FeePayment;
+use App\Models\FeeShare;
 use App\Models\PlatformSetting;
 use App\Models\User;
+use App\Support\ClassShare;
 use App\Support\FeeMath;
 use App\Support\TenantContext;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +28,7 @@ class RecordFeePayment
             $enrollment = null;
 
             if (! empty($data['enrollment_id'])) {
-                $enrollment = Enrollment::query()->with('student')->findOrFail($data['enrollment_id']);
+                $enrollment = Enrollment::query()->with(['student', 'classBatch'])->findOrFail($data['enrollment_id']);
 
                 if ($enrollment->student_id !== (int) $data['student_id']) {
                     throw ValidationException::withMessages([
@@ -51,17 +53,33 @@ class RecordFeePayment
 
             if ($payment->fee_kind === FeeKind::ClassFee) {
                 $settings = PlatformSetting::current();
+                $class = $enrollment?->classBatch;
+                $allocation = ClassShare::allocate(
+                    (string) $payment->amount,
+                    (string) ($class->teacher_percent ?? '0'),
+                    (string) ($class->institute_percent ?? '100'),
+                    (string) $settings->commission_percent,
+                );
 
                 Commission::query()->create([
                     'tenant_id' => $payment->tenant_id,
                     'payment_id' => $payment->id,
                     'base_amount' => $payment->amount,
-                    'percent' => $settings->commission_percent,
-                    'commission_amount' => FeeMath::percentOf((string) $payment->amount, (string) $settings->commission_percent),
+                    'percent' => $allocation['platform_percent'],
+                    'commission_amount' => $allocation['platform_amount'],
+                ]);
+
+                FeeShare::query()->create([
+                    'tenant_id' => $payment->tenant_id,
+                    'payment_id' => $payment->id,
+                    'class_batch_id' => $class?->id,
+                    'teacher_id' => $class?->teacher_id,
+                    ...$allocation,
+                    'base_amount' => $payment->amount,
                 ]);
             }
 
-            return $payment->load(['student', 'classBatch', 'commission']);
+            return $payment->load(['student', 'classBatch', 'commission', 'share']);
         });
     }
 }

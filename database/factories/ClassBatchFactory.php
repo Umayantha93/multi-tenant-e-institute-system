@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\ClassFormat;
 use App\Enums\FeeCadence;
 use App\Models\ClassBatch;
 use App\Models\Tenant;
@@ -22,8 +23,11 @@ class ClassBatchFactory extends Factory
             'name' => 'O/L Combined Maths',
             'subject' => 'Combined Maths',
             'grade' => 'O/L',
+            'format' => ClassFormat::Hall,
             'fee_amount' => '3500.00',
             'fee_cadence' => FeeCadence::Monthly,
+            'teacher_percent' => '60.00',
+            'institute_percent' => '40.00',
             'schedule_days' => ['mon', 'wed', 'fri'],
             'start_time' => '16:00',
             'end_time' => '18:00',

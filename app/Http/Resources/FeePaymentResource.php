@@ -23,6 +23,7 @@ class FeePaymentResource extends JsonResource
             'student' => new StudentResource($this->whenLoaded('student')),
             'class' => new ClassBatchResource($this->whenLoaded('classBatch')),
             'commission' => new CommissionResource($this->whenLoaded('commission')),
+            'share' => new FeeShareResource($this->whenLoaded('share')),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

@@ -43,7 +43,7 @@ class StudentController extends Controller
 
         $student = Student::query()->create([
             ...$data,
-            'admission_number' => $data['admission_number'] ?: $this->nextAdmissionNumber($request),
+            'admission_number' => ($data['admission_number'] ?? null) ?: $this->nextAdmissionNumber($request),
             'phone' => SriLankanPhone::normalize($data['phone'] ?? null),
             'parent_phone' => SriLankanPhone::normalize($data['parent_phone']),
             'status' => 'active',

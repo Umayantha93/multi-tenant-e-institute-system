@@ -7,6 +7,7 @@ use App\Enums\FeeKind;
 use App\Models\Attendance;
 use App\Models\ClassBatch;
 use App\Models\FeePayment;
+use App\Models\FeeShare;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 
@@ -21,7 +22,7 @@ class FeePosition
      *     arrears: string,
      *     attendance_rate: float,
      *     rows: list<array{student_id: int, student_name: string, admission_number: string, parent_phone: string, class_id: int, class_name: string, expected: string, paid: string, balance: string}>,
-     *     classes: list<array{id: int, name: string, subject: string, teacher: string|null, students: int, attendance_rate: float, collected: string}>
+     *     classes: list<array{id: int, name: string, subject: string, grade: string, format: string|null, teacher: string|null, teacher_percent: string, institute_percent: string, students: int, attendance_rate: float, collected: string, teacher_amount: string, institute_net: string, platform_amount: string}>
      * }
      */
     public function forMonth(Carbon $month, ?User $viewer = null): array
@@ -60,6 +61,16 @@ class FeePosition
                 ->groupBy('enrollment_id')
                 ->selectRaw('enrollment_id, COUNT(*) as sessions')
                 ->pluck('sessions', 'enrollment_id');
+
+        $shareTotals = $classes->isEmpty()
+            ? collect()
+            : FeeShare::query()
+                ->paidBetween($start->toDateString(), $end->toDateString())
+                ->whereIn('class_batch_id', $classes->pluck('id'))
+                ->groupBy('class_batch_id')
+                ->selectRaw('class_batch_id, SUM(teacher_amount) as teacher_amount, SUM(institute_net) as institute_net, SUM(platform_amount) as platform_amount')
+                ->get()
+                ->keyBy(fn (FeeShare $share): int => (int) $share->class_batch_id);
 
         $rows = [];
         $expectedTotal = '0.00';
@@ -112,14 +123,23 @@ class FeePosition
             $attended += $classAttended;
             $possible += $classPossible;
 
+            $share = $shareTotals->get($class->id);
+
             $classSummaries[] = [
                 'id' => $class->id,
                 'name' => $class->name,
                 'subject' => $class->subject,
+                'grade' => $class->grade,
+                'format' => $class->format?->value,
                 'teacher' => $class->teacher?->name,
+                'teacher_percent' => (string) $class->teacher_percent,
+                'institute_percent' => (string) $class->institute_percent,
                 'students' => $class->enrollments->count(),
                 'attendance_rate' => $classPossible > 0 ? round($classAttended / $classPossible * 100, 1) : 0,
                 'collected' => $classCollected,
+                'teacher_amount' => FeeMath::money($share->teacher_amount ?? 0),
+                'institute_net' => FeeMath::money($share->institute_net ?? 0),
+                'platform_amount' => FeeMath::money($share->platform_amount ?? 0),
             ];
         }
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Badge, PageHeader, Stat } from "@/components/ui";
+import { Badge, PageHeader, primaryLinkClass, Stat } from "@/components/ui";
 import { api, rows } from "@/lib/api";
 import { lkr } from "@/lib/format";
 import type { Tenant } from "@/lib/types";
@@ -36,7 +36,7 @@ export default function PlatformHome() {
 
   return (
     <div>
-      <PageHeader eyebrow="Platform" title="All institutes" action={<Link href="/platform/institutes/new" className="rounded-lg bg-mist px-4 py-2.5 text-sm text-palm-deep">New institute</Link>} />
+      <PageHeader eyebrow="Platform" title="All institutes" action={<Link href="/platform/institutes/new" className={primaryLinkClass}>New institute</Link>} />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Stat label="Institutes" value={String(overview.stats.institutes)} hint={`${overview.stats.active_institutes} active`} />
         <Stat label="Students" value={String(overview.stats.students)} />

@@ -4,11 +4,11 @@ namespace Database\Seeders;
 
 use App\Actions\RecordFeePayment;
 use App\Enums\AttendanceMethod;
+use App\Enums\ClassFormat;
 use App\Enums\DiscountType;
 use App\Enums\FeeCadence;
 use App\Enums\FeeKind;
 use App\Enums\PaymentMethod;
-use App\Enums\PayoutBasis;
 use App\Enums\TenantStatus;
 use App\Enums\UserRole;
 use App\Models\Attendance;
@@ -51,12 +51,12 @@ class DatabaseSeeder extends Seeder
 
         $owner = $this->person($brightmind, 'Kasun Perera', 'owner@brightmind.test', UserRole::Owner, '94771110001');
         $cashier = $this->person($brightmind, 'Dilani Silva', 'cashier@brightmind.test', UserRole::Cashier, '94771110002');
-        $nimasha = $this->person($brightmind, 'Nimasha Jayawardena', 'nimasha@brightmind.test', UserRole::Teacher, '94771110003', PayoutBasis::Percentage, '60.00');
-        $ruwan = $this->person($brightmind, 'Ruwan Dias', 'ruwan@brightmind.test', UserRole::Teacher, '94771110004', PayoutBasis::Fixed, '20000.00');
+        $nimasha = $this->person($brightmind, 'Nimasha Jayawardena', 'nimasha@brightmind.test', UserRole::Teacher, '94771110003');
+        $ruwan = $this->person($brightmind, 'Ruwan Dias', 'ruwan@brightmind.test', UserRole::Teacher, '94771110004');
 
-        $maths = $this->classBatch($brightmind, $nimasha, 'O/L Combined Maths', 'Combined Maths', 'O/L', '3500.00', FeeCadence::Monthly, ['mon', 'wed', 'fri'], '16:00', '18:00', 'Hall A');
-        $physics = $this->classBatch($brightmind, $ruwan, 'A/L Physics', 'Physics', 'A/L', '5000.00', FeeCadence::Monthly, ['tue', 'thu', 'sat'], '08:00', '10:00', 'Lab 1');
-        $english = $this->classBatch($brightmind, $nimasha, 'Grade 9 English', 'English', 'Grade 9', '2000.00', FeeCadence::PerSession, ['mon', 'sat'], '14:00', '16:00', 'Room 3');
+        $maths = $this->classBatch($brightmind, $nimasha, 'O/L Combined Maths', 'Combined Maths', 'O/L', ClassFormat::Hall, '60.00', '40.00', '3500.00', FeeCadence::Monthly, ['mon', 'wed', 'fri'], '16:00', '18:00', 'Hall A');
+        $physics = $this->classBatch($brightmind, $ruwan, 'A/L Physics', 'Physics', 'A/L', ClassFormat::Hall, '65.00', '35.00', '5000.00', FeeCadence::Monthly, ['tue', 'thu', 'sat'], '08:00', '10:00', 'Lab 1');
+        $english = $this->classBatch($brightmind, $nimasha, 'Grade 9 English', 'English', 'Grade 9', ClassFormat::Group, '75.00', '25.00', '2000.00', FeeCadence::PerSession, ['mon', 'sat'], '14:00', '16:00', 'Room 3');
 
         $senura = $this->student($brightmind, 'Senura Abeysekara', 'Kumari Abeysekara', '94772220001', 'O/L', 'Royal College');
         $thisuri = $this->student($brightmind, 'Thisuri Gunasekara', 'Malini Gunasekara', '94772220002', 'O/L', 'Visakha Vidyalaya', 'Half card approved by the owner.');
@@ -154,8 +154,6 @@ class DatabaseSeeder extends Seeder
         string $email,
         UserRole $role,
         string $phone,
-        ?PayoutBasis $basis = null,
-        ?string $rate = null,
     ): User {
         return User::query()->create([
             'tenant_id' => $tenant->id,
@@ -165,8 +163,6 @@ class DatabaseSeeder extends Seeder
             'password' => 'password',
             'role' => $role,
             'status' => 'active',
-            'payout_basis' => $basis,
-            'payout_rate' => $rate,
         ]);
     }
 
@@ -179,6 +175,9 @@ class DatabaseSeeder extends Seeder
         string $name,
         string $subject,
         string $grade,
+        ClassFormat $format,
+        string $teacherPercent,
+        string $institutePercent,
         string $fee,
         FeeCadence $cadence,
         array $days,
@@ -192,8 +191,11 @@ class DatabaseSeeder extends Seeder
             'name' => $name,
             'subject' => $subject,
             'grade' => $grade,
+            'format' => $format,
             'fee_amount' => $fee,
             'fee_cadence' => $cadence,
+            'teacher_percent' => $teacherPercent,
+            'institute_percent' => $institutePercent,
             'schedule_days' => $days,
             'start_time' => $start,
             'end_time' => $end,

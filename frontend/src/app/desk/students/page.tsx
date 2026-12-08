@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Badge, PageHeader, TextInput } from "@/components/ui";
+import { Badge, PageHeader, primaryLinkClass, TextInput } from "@/components/ui";
 import { api, rows } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { phone } from "@/lib/format";
@@ -23,7 +23,7 @@ export default function StudentsPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Register" title="Students" action={user && ["owner", "admin"].includes(user.role) ? <Link href="/desk/students/new" className="rounded-lg bg-mist px-4 py-2.5 text-sm text-palm-deep">Add student</Link> : null} />
+      <PageHeader eyebrow="Register" title="Students" action={user && ["owner", "admin"].includes(user.role) ? <Link href="/desk/students/new" className={primaryLinkClass}>Add student</Link> : null} />
       <TextInput value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, admission number, or parent phone" className="mb-4" />
       <div className="overflow-hidden rounded-2xl border border-line bg-card">
         <table className="w-full text-left text-sm">

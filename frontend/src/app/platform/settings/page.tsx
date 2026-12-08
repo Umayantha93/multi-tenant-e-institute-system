@@ -31,8 +31,8 @@ export default function PricingPage() {
     <div>
       <PageHeader eyebrow="Monetisation" title="Pricing" />
       <Card className="max-w-xl">
-        <p className="mb-4 text-sm text-ink/70">New institutes pick up the setup fee from here. Commission applies to class fees recorded after you save a new rate. Earlier ledger rows keep the rate they were charged.</p>
-        {saved ? <div className="mb-4"><Notice>Pricing saved. It applies to the next class-fee payment.</Notice></div> : null}
+        <p className="mb-4 text-sm text-slate-600">New institutes pick up the setup fee from here. The commission is a percentage of each class fee, and it is deducted from the institute’s share so the teacher’s class percentage stays the same. Earlier payments keep the rate they were charged.</p>
+        {saved ? <div className="mb-4"><Notice tone="success">Pricing saved. It applies to the next class-fee payment.</Notice></div> : null}
         <form onSubmit={submit} className="space-y-4">
           <Field label="One-time setup fee (LKR)">
             <TextInput value={fee} onChange={(event) => setFee(event.target.value)} required />

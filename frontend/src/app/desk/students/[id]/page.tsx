@@ -3,7 +3,7 @@
 import { QRCodeSVG } from "qrcode.react";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Badge, Button, Card, PageHeader } from "@/components/ui";
+import { Button, Card, PageHeader } from "@/components/ui";
 import { api } from "@/lib/api";
 import { lkr, phone, schedule } from "@/lib/format";
 import type { Student } from "@/lib/types";
@@ -37,18 +37,18 @@ export default function StudentPage() {
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         {(student.enrollments ?? []).map((enrollment) => (
-          <article key={enrollment.id} className="print-card overflow-hidden rounded-2xl border border-ink bg-card" style={{ width: "100%", maxWidth: 420 }}>
-            <div className="flex items-center justify-between bg-mist px-4 py-3 text-palm-deep">
+          <article key={enrollment.id} className="print-card overflow-hidden rounded-lg border border-slate-300 bg-white" style={{ width: "100%", maxWidth: 420 }}>
+            <div className="flex items-center justify-between bg-slate-900 px-4 py-3 text-white">
               <div>
-                <p className="font-serif text-xl">eInstitute</p>
-                <p className="text-xs uppercase tracking-[0.14em] text-palm">{enrollment.class?.name}</p>
+                <p className="text-base font-semibold">eInstitute</p>
+                <p className="text-xs text-slate-300">{enrollment.class?.name}</p>
               </div>
-              <Badge tone="brass">{student.admission_number}</Badge>
+              <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs">{student.admission_number}</span>
             </div>
             <div className="grid grid-cols-[8.5rem_1fr] gap-4 p-4">
               <QRCodeSVG value={enrollment.qr_token} size={128} />
               <div>
-                <h2 className="font-serif text-2xl leading-tight">{student.full_name}</h2>
+                <h2 className="text-lg font-semibold leading-tight">{student.full_name}</h2>
                 <p className="mt-1 text-sm">{student.grade} · {enrollment.class?.subject}</p>
                 <p className="mt-2 text-sm text-ink/70">{enrollment.class ? schedule(enrollment.class.schedule_days, enrollment.class.start_time, enrollment.class.end_time) : ""}</p>
                 <p className="mt-2 text-sm">{enrollment.discount_type === "none" ? lkr(enrollment.expected_fee) : `${enrollment.discount_type} card · ${lkr(enrollment.expected_fee)}`}</p>

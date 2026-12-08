@@ -42,7 +42,7 @@ export default function PortalPage() {
   }, [params.token]);
 
   if (missing) {
-    return <main className="mx-auto max-w-lg px-6 py-20"><h1 className="font-serif text-4xl">This link is not active.</h1><p className="mt-3 text-ink/70">Ask the institute for a new parent link.</p></main>;
+    return <main className="mx-auto max-w-lg px-6 py-20"><h1 className="text-2xl font-semibold">This link is not active.</h1><p className="mt-3 text-slate-600">Ask the institute for a new parent link.</p></main>;
   }
 
   if (!portal) {
@@ -52,7 +52,7 @@ export default function PortalPage() {
   return (
     <main className="mx-auto max-w-3xl px-5 py-10">
       <p className="text-xs uppercase tracking-[0.18em]" style={{ color: portal.institute.brand_color }}>{portal.institute.name}</p>
-      <h1 className="mt-2 font-serif text-5xl">{portal.student.full_name}</h1>
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight">{portal.student.full_name}</h1>
       <p className="mt-2 text-ink/70">{portal.student.admission_number} · {portal.student.grade}{portal.student.school ? ` · ${portal.student.school}` : ""}</p>
       <p className="mt-1 text-sm text-ink/60">{portal.institute.city} · {phone(portal.institute.phone)} · {portal.month}</p>
       <section className="mt-8 space-y-4">
@@ -60,7 +60,7 @@ export default function PortalPage() {
           <article key={item.name} className="rounded-2xl border border-line bg-card p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="font-serif text-2xl">{item.name}</h2>
+                <h2 className="text-base font-semibold">{item.name}</h2>
                 <p className="text-sm text-ink/60">{schedule(item.schedule_days, item.start_time, item.end_time)}{item.location ? ` · ${item.location}` : ""}</p>
               </div>
               <p className="text-right text-sm">{Number(item.balance) > 0 ? <span className="text-clay">{lkr(item.balance)} due</span> : <span className="text-palm">Settled</span>}</p>
@@ -70,7 +70,7 @@ export default function PortalPage() {
         ))}
       </section>
       <section className="mt-8">
-        <h2 className="font-serif text-2xl">Recent attendance</h2>
+        <h2 className="text-base font-semibold">Recent attendance</h2>
         <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-card">
           {portal.attendance.length === 0 ? <li className="px-4 py-6 text-ink/60">No attendance in the last 30 days.</li> : null}
           {portal.attendance.map((row) => (

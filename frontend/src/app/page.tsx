@@ -38,21 +38,14 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
-      <section className="flex flex-col justify-between bg-mist px-8 py-10 text-palm-deep lg:px-14">
-        <p className="text-xs uppercase tracking-[0.22em] text-palm">Sri Lankan tuition institutes</p>
-        <div>
-          <h1 className="max-w-xl font-serif text-5xl leading-tight font-medium lg:text-6xl">The desk that replaces the paper register.</h1>
-          <p className="mt-6 max-w-md text-lg text-palm-deep/75">QR attendance, class cards, teacher shares, and a clear commission for the platform. Built for the way institutes in Colombo, Kandy, and Galle actually run.</p>
+    <div className="flex min-h-screen items-center justify-center bg-paper px-4 py-12">
+      <div className="w-full max-w-md">
+        <div className="mb-6">
+          <p className="text-sm font-semibold text-blue-700">eInstitute</p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">Sign in</h1>
+          <p className="mt-1 text-sm text-slate-600">Attendance, class fees, and teacher shares for tuition institutes.</p>
         </div>
-        <p className="text-sm text-palm">eInstitute</p>
-      </section>
-      <section className="flex items-center px-6 py-12 lg:px-16">
-        <form onSubmit={submit} className="w-full max-w-md space-y-5">
-          <div>
-            <p className="text-xs uppercase tracking-[0.18em] text-brass">Sign in</p>
-            <h2 className="font-serif text-4xl">Open the desk</h2>
-          </div>
+        <form onSubmit={submit} className="space-y-4 rounded-lg border border-line bg-white p-6 shadow-sm">
           {error ? <Notice>{error}</Notice> : null}
           <Field label="Email">
             <TextInput type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
@@ -63,26 +56,26 @@ export default function LoginPage() {
           <Button type="submit" disabled={pending} className="w-full">
             {pending ? "Signing in…" : "Sign in"}
           </Button>
-          <div className="space-y-2 pt-2">
-            <p className="text-sm text-ink/60">Demo password for every account is <span className="text-ink">password</span>.</p>
-            <div className="flex flex-wrap gap-2">
-              {DEMOS.map(([label, value]) => (
-                <button
-                  key={value}
-                  type="button"
-                  className="rounded-full border border-line bg-card px-3 py-1 text-sm hover:border-palm"
-                  onClick={() => {
-                    setEmail(value);
-                    setPassword("password");
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
         </form>
-      </section>
+        <div className="mt-4 space-y-2">
+          <p className="text-sm text-slate-500">Demo password for every account is password.</p>
+          <div className="flex flex-wrap gap-2">
+            {DEMOS.map(([label, value]) => (
+              <button
+                key={value}
+                type="button"
+                className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-sm text-slate-700 hover:bg-slate-50"
+                onClick={() => {
+                  setEmail(value);
+                  setPassword("password");
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

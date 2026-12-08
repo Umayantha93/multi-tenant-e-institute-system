@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Button, Field, PageHeader, Select, TextInput } from "@/components/ui";
+import { Badge, Button, Field, PageHeader, TextInput } from "@/components/ui";
 import { api, rows } from "@/lib/api";
-import { lkr, titleCase } from "@/lib/format";
+import { classFormat } from "@/lib/format";
 import type { User } from "@/lib/types";
 
 export default function TeachersPage() {
@@ -31,35 +32,47 @@ export default function TeachersPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Shares" title="Teachers" />
+      <PageHeader eyebrow="Assignments" title="Teachers" />
+      <p className="mb-4 max-w-3xl text-sm text-slate-600">
+        A teacher is not locked to one grade or one kind of class. Add the person here, then set the percentage on each hall class or group class they teach.
+      </p>
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-3">
           {teachers.map((teacher) => (
-            <article key={teacher.id} className="rounded-2xl border border-line bg-card p-5">
-              <h2 className="font-serif text-2xl">{teacher.name}</h2>
-              <p className="text-sm text-ink/60">{teacher.email}</p>
-              <p className="mt-2 text-sm">
-                {teacher.payout_basis === "percentage" ? `${teacher.payout_rate}% of collected class fees` : `${lkr(teacher.payout_rate)} fixed`}
-                {" · "}{teacher.classes_count ?? 0} classes
-              </p>
+            <article key={teacher.id} className="rounded-lg border border-line bg-white p-5 shadow-sm">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-semibold">{teacher.name}</h2>
+                  <p className="text-sm text-slate-500">{teacher.email}</p>
+                </div>
+                <Badge>{teacher.classes_count ?? teacher.classes?.length ?? 0} classes</Badge>
+              </div>
+              {(teacher.classes ?? []).length === 0 ? <p className="mt-3 text-sm text-slate-500">No classes assigned yet.</p> : (
+                <table className="mt-3 w-full text-left text-sm">
+                  <tbody>
+                    {teacher.classes?.map((item) => (
+                      <tr key={item.id} className="border-t border-line">
+                        <td className="py-2 pr-3">
+                          <Link href={`/desk/classes/${item.id}`} className="font-medium text-blue-700 hover:underline">{item.name}</Link>
+                          <div className="text-slate-500">{item.grade}</div>
+                        </td>
+                        <td className="py-2 pr-3">{classFormat(item.format)}</td>
+                        <td className="py-2 text-right tabular-nums">{item.teacher_percent}% teacher · {item.institute_percent}% institute</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </article>
           ))}
         </div>
-        <form onSubmit={submit} className="h-fit space-y-3 rounded-2xl border border-line bg-card p-5">
-          <h2 className="font-serif text-2xl">Add a teacher</h2>
+        <form onSubmit={submit} className="h-fit space-y-3 rounded-lg border border-line bg-white p-5 shadow-sm">
+          <h2 className="text-base font-semibold">Add a teacher</h2>
           <Field label="Name"><TextInput name="name" required /></Field>
           <Field label="Email"><TextInput name="email" type="email" required /></Field>
           <Field label="Phone"><TextInput name="phone" placeholder="077 123 4567" /></Field>
           <Field label="Password"><TextInput name="password" required minLength={8} defaultValue="password" /></Field>
-          <Field label="Payout">
-            <Select name="payout_basis" defaultValue="percentage">
-              <option value="percentage">Percentage of fees</option>
-              <option value="fixed">Fixed amount</option>
-            </Select>
-          </Field>
-          <Field label="Rate"><TextInput name="payout_rate" type="number" min="0" step="0.01" required placeholder="60 or 20000" /></Field>
           <Button type="submit">Save teacher</Button>
-          <p className="text-xs text-ink/50">{titleCase("percentage")} uses the rate as a percent. Fixed uses it as LKR for the period.</p>
         </form>
       </div>
     </div>

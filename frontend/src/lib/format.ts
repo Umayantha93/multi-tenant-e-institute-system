@@ -55,6 +55,18 @@ export function schedule(daysList: string[], start?: string | null, end?: string
   return `${days(daysList)} · ${range}`;
 }
 
+export function classFormat(value?: string | null): string {
+  if (value === "hall") {
+    return "Hall class";
+  }
+
+  if (value === "group") {
+    return "Group class";
+  }
+
+  return "Class";
+}
+
 export function titleCase(value?: string | null): string {
   if (!value) {
     return "—";

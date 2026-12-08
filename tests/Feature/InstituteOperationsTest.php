@@ -97,6 +97,34 @@ class InstituteOperationsTest extends TestCase
         $this->assertSame(1, $count);
     }
 
+    public function test_registering_a_student_assigns_an_admission_number_when_the_form_omits_one(): void
+    {
+        $tenant = Tenant::factory()->create(['slug' => 'brightmind']);
+        $owner = User::factory()->create([
+            'tenant_id' => $tenant->id,
+            'role' => UserRole::Owner,
+        ]);
+
+        $this->actingAs($owner, 'sanctum')->postJson('/api/students', [
+            'full_name' => 'Umayantha Adikarinayake',
+            'grade' => 'Grade 9',
+            'school' => 'Vidyartha Collage Kandy',
+            'phone' => '0711708399',
+            'parent_name' => 'Rasika',
+            'parent_phone' => '0812304794',
+            'notes' => 'Half card, sibling discount, transport.',
+        ])->assertSuccessful()
+            ->assertJsonPath('data.admission_number', 'BRI-0001')
+            ->assertJsonPath('data.full_name', 'Umayantha Adikarinayake');
+
+        $this->assertDatabaseHas('students', [
+            'tenant_id' => $tenant->id,
+            'admission_number' => 'BRI-0001',
+            'phone' => '94711708399',
+            'parent_phone' => '94812304794',
+        ]);
+    }
+
     public function test_a_cashier_cannot_open_a_new_class(): void
     {
         [, $cashier] = $this->desk();

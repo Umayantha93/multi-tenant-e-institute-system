@@ -21,16 +21,20 @@ export default function DeskHome() {
   return (
     <div>
       <PageHeader eyebrow={desk.institute.city ?? "Today"} title={desk.institute.name} />
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-3">
         <Stat label="Present today" value={String(desk.today_attendance)} hint={`${desk.attendance_rate}% attendance this month`} />
         <Stat label="Collected today" value={lkr(desk.income_today)} hint={`${lkr(desk.income_month)} this month`} />
         <Stat label="Arrears" value={lkr(desk.arrears)} hint={`${desk.students} active students`} />
-        <Stat label="Platform commission" value={desk.commission_month ? lkr(desk.commission_month) : "—"} hint="Class fees this month" />
       </div>
-      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+      <div className="mt-4 grid gap-4 md:grid-cols-3">
+        <Stat label="Teacher share" value={lkr(desk.teacher_share_month)} hint="Class fees this month" />
+        {desk.institute_net_month != null ? <Stat label="Institute keeps" value={lkr(desk.institute_net_month)} hint="After the platform commission" /> : null}
+        {desk.commission_month != null ? <Stat label="Platform commission" value={lkr(desk.commission_month)} hint="Taken from the institute share" /> : null}
+      </div>
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-2">
         <Card>
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-serif text-2xl">On today</h2>
+            <h2 className="text-base font-semibold">On today</h2>
             <Link href="/desk/attendance" className="text-sm text-palm">Mark attendance</Link>
           </div>
           {desk.today_classes.length === 0 ? <p className="text-sm text-ink/60">No classes on the timetable today.</p> : null}
@@ -48,7 +52,7 @@ export default function DeskHome() {
         </Card>
         <Card>
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-serif text-2xl">Latest fees</h2>
+            <h2 className="text-base font-semibold">Latest fees</h2>
             <Link href="/desk/fees" className="text-sm text-palm">Record a fee</Link>
           </div>
           {desk.recent_payments.length === 0 ? <p className="text-sm text-ink/60">No payments yet.</p> : null}

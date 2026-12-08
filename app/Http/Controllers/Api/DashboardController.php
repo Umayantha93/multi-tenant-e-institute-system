@@ -10,6 +10,7 @@ use App\Models\Attendance;
 use App\Models\ClassBatch;
 use App\Models\Commission;
 use App\Models\FeePayment;
+use App\Models\FeeShare;
 use App\Models\Student;
 use App\Support\ClassSchedule;
 use App\Support\FeeMath;
@@ -59,6 +60,15 @@ class DashboardController extends Controller
                 : FeeMath::money((clone $payments)->whereDate('paid_on', '>=', $monthStart)->sum('amount')),
             'arrears' => $month['arrears'],
             'attendance_rate' => $month['attendance_rate'],
+            'teacher_share_month' => FeeMath::money(
+                FeeShare::query()
+                    ->paidBetween($monthStart, $today)
+                    ->when($user->isTeacher(), fn ($query) => $query->where('teacher_id', $user->id))
+                    ->sum('teacher_amount'),
+            ),
+            'institute_net_month' => $user->managesInstitute()
+                ? FeeMath::money(FeeShare::query()->paidBetween($monthStart, $today)->sum('institute_net'))
+                : null,
             'commission_month' => $user->managesInstitute()
                 ? FeeMath::money(Commission::query()->whereDate('created_at', '>=', $monthStart)->sum('commission_amount'))
                 : null,

@@ -8,6 +8,7 @@ use App\Http\Resources\FeePaymentResource;
 use App\Models\Attendance;
 use App\Models\Commission;
 use App\Models\FeePayment;
+use App\Models\FeeShare;
 use App\Models\Student;
 use App\Support\FeeMath;
 use App\Support\FeePosition;
@@ -51,6 +52,15 @@ class ReportController extends Controller
             'arrears' => $month['arrears'],
             'students' => Student::query()->visibleTo($user)->where('status', 'active')->count(),
             'new_students' => Student::query()->visibleTo($user)->where('created_at', '>=', $start)->count(),
+            'teacher_share' => FeeMath::money(
+                FeeShare::query()
+                    ->paidBetween($start->toDateString(), now()->toDateString())
+                    ->when($user->isTeacher(), fn ($query) => $query->where('teacher_id', $user->id))
+                    ->sum('teacher_amount'),
+            ),
+            'institute_net' => $user->managesInstitute()
+                ? FeeMath::money(FeeShare::query()->paidBetween($start->toDateString(), now()->toDateString())->sum('institute_net'))
+                : null,
             'commission' => $user->managesInstitute()
                 ? FeeMath::money(Commission::query()->whereDate('created_at', '>=', $start->toDateString())->sum('commission_amount'))
                 : null,
@@ -66,7 +76,7 @@ class ReportController extends Controller
 
         $date = $request->date('date')?->toDateString() ?? now()->toDateString();
         $payments = FeePayment::query()
-            ->with(['student', 'classBatch'])
+            ->with(['student', 'classBatch', 'share'])
             ->whereDate('paid_on', $date)
             ->orderBy('id')
             ->get();

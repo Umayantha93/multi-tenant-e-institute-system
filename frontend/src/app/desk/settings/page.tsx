@@ -52,7 +52,7 @@ export default function SettingsPage() {
     <div className="grid gap-6 lg:grid-cols-2">
       <div>
         <PageHeader eyebrow="Branding" title="Institute" />
-        {saved ? <div className="mb-4"><Notice>Saved.</Notice></div> : null}
+        {saved ? <div className="mb-4"><Notice tone="success">Saved.</Notice></div> : null}
         <form onSubmit={save} className="space-y-3">
           <Field label="Name"><TextInput name="name" defaultValue={institute.name} required /></Field>
           <Field label="City"><TextInput name="city" defaultValue={institute.city ?? ""} /></Field>
@@ -62,10 +62,10 @@ export default function SettingsPage() {
           <Field label="Brand colour"><TextInput name="brand_color" defaultValue={institute.brand_color} required /></Field>
           <Button type="submit">Save institute</Button>
         </form>
-        <p className="mt-4 text-sm text-ink/60">Platform commission on class fees is {commission}%. Setup fee on file: {lkr(institute.onboarding_fee)} {institute.onboarding_paid_at ? "(paid)" : "(unpaid)"}.</p>
+        <p className="mt-4 text-sm text-slate-600">Platform commission on class fees is {commission}%. It is taken from the institute’s share of each class. Teacher and institute percentages are set on the class and add up to 100%. Setup fee on file: {lkr(institute.onboarding_fee)} {institute.onboarding_paid_at ? "(paid)" : "(unpaid)"}.</p>
       </div>
       <div>
-        <h2 className="mb-4 font-serif text-3xl">Staff</h2>
+        <h2 className="mb-4 text-lg font-semibold">Staff</h2>
         <ul className="mb-4 space-y-2">
           {staff.map((person) => (
             <li key={person.id} className="flex justify-between rounded-xl border border-line bg-card px-4 py-3 text-sm">

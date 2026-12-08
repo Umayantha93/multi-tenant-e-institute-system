@@ -18,7 +18,7 @@ class FeePaymentController extends Controller
         abort_unless($request->user()?->handlesDesk(), 403, 'You cannot view fee payments.');
 
         $payments = FeePayment::query()
-            ->with(['student', 'classBatch', 'commission'])
+            ->with(['student', 'classBatch', 'commission', 'share'])
             ->when($request->filled('student_id'), fn ($query) => $query->where('student_id', $request->integer('student_id')))
             ->when($request->filled('from'), fn ($query) => $query->whereDate('paid_on', '>=', $request->date('from')->toDateString()))
             ->when($request->filled('to'), fn ($query) => $query->whereDate('paid_on', '<=', $request->date('to')->toDateString()))
@@ -42,6 +42,6 @@ class FeePaymentController extends Controller
     {
         abort_unless($request->user()?->handlesDesk(), 403, 'You cannot view fee payments.');
 
-        return new FeePaymentResource($payment->load(['student', 'classBatch', 'commission']));
+        return new FeePaymentResource($payment->load(['student', 'classBatch', 'commission', 'share']));
     }
 }

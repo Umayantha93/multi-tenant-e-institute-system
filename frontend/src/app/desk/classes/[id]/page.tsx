@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Button, Field, Notice, PageHeader, Select } from "@/components/ui";
 import { api, ApiError, rows } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { lkr, titleCase } from "@/lib/format";
+import { classFormat, lkr, titleCase } from "@/lib/format";
 import type { ClassBatch, Page, Student } from "@/lib/types";
 
 export default function ClassPage() {
@@ -51,8 +51,8 @@ export default function ClassPage() {
 
   return (
     <div>
-      <PageHeader eyebrow={item.subject} title={item.name} />
-      <p className="mb-6 text-sm text-ink/70">{lkr(item.fee_amount)} {item.fee_cadence === "monthly" ? "per month" : "per class"} · {item.teacher?.name ?? "No teacher"}</p>
+      <PageHeader eyebrow={`${item.subject} · ${item.grade}`} title={item.name} />
+      <p className="mb-6 text-sm text-slate-600">{classFormat(item.format)} · {lkr(item.fee_amount)} {item.fee_cadence === "monthly" ? "per month" : "per class"} · teacher {item.teacher_percent}% · institute {item.institute_percent}% · {item.teacher?.name ?? "No teacher"}</p>
       {error ? <div className="mb-4"><Notice>{error}</Notice></div> : null}
       {user && ["owner", "admin"].includes(user.role) ? (
         <form onSubmit={enroll} className="mb-6 grid gap-3 rounded-2xl border border-line bg-card p-5 md:grid-cols-[1fr_10rem_8rem_auto]">

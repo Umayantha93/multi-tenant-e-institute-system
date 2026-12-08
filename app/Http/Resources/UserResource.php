@@ -21,6 +21,8 @@ class UserResource extends JsonResource
             'status' => $this->status,
             'payout_basis' => $this->payout_basis?->value,
             'payout_rate' => $this->payout_rate,
+            'classes_count' => $this->whenCounted('classes'),
+            'classes' => ClassBatchResource::collection($this->whenLoaded('classes')),
             'tenant' => new TenantResource($this->whenLoaded('tenant')),
         ];
     }

@@ -30,6 +30,8 @@ class ClassBatchController extends Controller
         $classBatch = ClassBatch::query()->create([
             ...$request->validated(),
             'fee_amount' => FeeMath::money($request->validated('fee_amount')),
+            'teacher_percent' => FeeMath::money($request->validated('teacher_percent')),
+            'institute_percent' => FeeMath::money($request->validated('institute_percent')),
             'status' => 'active',
         ]);
 
@@ -55,6 +57,8 @@ class ClassBatchController extends Controller
         $classBatch->update([
             ...$request->validated(),
             'fee_amount' => FeeMath::money($request->validated('fee_amount')),
+            'teacher_percent' => FeeMath::money($request->validated('teacher_percent')),
+            'institute_percent' => FeeMath::money($request->validated('institute_percent')),
         ]);
 
         return new ClassBatchResource($classBatch->fresh()->load('teacher')->loadCount('enrollments'));

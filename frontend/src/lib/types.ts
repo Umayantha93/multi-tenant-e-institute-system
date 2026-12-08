@@ -30,6 +30,7 @@ export type User = {
   payout_rate?: string | null;
   tenant?: Tenant | null;
   classes_count?: number;
+  classes?: ClassBatch[];
 };
 
 export type Student = {
@@ -53,8 +54,11 @@ export type ClassBatch = {
   name: string;
   subject: string;
   grade: string;
+  format?: "hall" | "group";
   fee_amount: string;
   fee_cadence: "monthly" | "per_session";
+  teacher_percent?: string;
+  institute_percent?: string;
   schedule_days: string[];
   start_time: string;
   end_time?: string | null;
@@ -99,6 +103,15 @@ export type FeePayment = {
   student?: Student;
   class?: ClassBatch | null;
   commission?: { commission_amount: string; percent: string } | null;
+  share?: {
+    teacher_percent: string;
+    teacher_amount: string;
+    institute_percent: string;
+    institute_amount: string;
+    platform_percent: string;
+    platform_amount: string;
+    institute_net: string;
+  } | null;
 };
 
 export type Page<T> = {
@@ -120,6 +133,8 @@ export type Dashboard = {
   income_month: string;
   arrears: string;
   attendance_rate: number;
+  teacher_share_month?: string | null;
+  institute_net_month?: string | null;
   commission_month?: string | null;
   today_classes: ClassBatch[];
   recent_payments: FeePayment[];
@@ -145,8 +160,24 @@ export type Report = {
   arrears: string;
   students: number;
   new_students: number;
+  teacher_share?: string | null;
+  institute_net?: string | null;
   commission?: string | null;
   income_by_method: { method: string; amount: string }[];
   arrears_list: ArrearsRow[];
-  classes: { id: number; name: string; teacher?: string | null; students: number; attendance_rate: number; collected: string }[];
+  classes: {
+    id: number;
+    name: string;
+    grade?: string;
+    format?: string | null;
+    teacher?: string | null;
+    teacher_percent?: string;
+    institute_percent?: string;
+    students: number;
+    attendance_rate: number;
+    collected: string;
+    teacher_amount?: string;
+    institute_net?: string;
+    platform_amount?: string;
+  }[];
 };

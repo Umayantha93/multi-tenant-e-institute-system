@@ -55,4 +55,9 @@ class FeePayment extends Model
     {
         return $this->hasOne(Commission::class, 'payment_id');
     }
+
+    public function share(): HasOne
+    {
+        return $this->hasOne(FeeShare::class, 'payment_id');
+    }
 }

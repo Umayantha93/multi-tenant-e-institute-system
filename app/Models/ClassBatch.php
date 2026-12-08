@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ClassFormat;
 use App\Enums\FeeCadence;
 use App\Models\Concerns\BelongsToTenant;
 use Database\Factories\ClassBatchFactory;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['tenant_id', 'teacher_id', 'name', 'subject', 'grade', 'fee_amount', 'fee_cadence', 'schedule_days', 'start_time', 'end_time', 'location', 'status'])]
+#[Fillable(['tenant_id', 'teacher_id', 'name', 'subject', 'grade', 'format', 'fee_amount', 'fee_cadence', 'teacher_percent', 'institute_percent', 'schedule_days', 'start_time', 'end_time', 'location', 'status'])]
 class ClassBatch extends Model
 {
     /** @use HasFactory<ClassBatchFactory> */
@@ -25,8 +26,11 @@ class ClassBatch extends Model
     protected function casts(): array
     {
         return [
+            'format' => ClassFormat::class,
             'fee_amount' => 'decimal:2',
             'fee_cadence' => FeeCadence::class,
+            'teacher_percent' => 'decimal:2',
+            'institute_percent' => 'decimal:2',
             'schedule_days' => 'array',
         ];
     }

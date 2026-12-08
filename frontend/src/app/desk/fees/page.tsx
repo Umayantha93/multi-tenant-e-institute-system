@@ -72,12 +72,12 @@ export default function FeesPage() {
       <PageHeader eyebrow="Cash desk" title="Fees" />
       {day ? (
         <div className="mb-6 grid gap-4 md:grid-cols-3">
-          <Card><p className="text-sm text-ink/60">Today</p><p className="mt-2 font-serif text-3xl">{lkr(day.total)}</p></Card>
-          <Card><p className="text-sm text-ink/60">Cash</p><p className="mt-2 font-serif text-3xl">{lkr(day.by_method.find((row) => row.method === "cash")?.amount)}</p></Card>
-          <Card><p className="text-sm text-ink/60">Present today</p><p className="mt-2 font-serif text-3xl">{day.attendance}</p></Card>
+          <Card><p className="text-sm text-slate-500">Today</p><p className="mt-1 text-2xl font-semibold tabular-nums">{lkr(day.total)}</p></Card>
+          <Card><p className="text-sm text-slate-500">Cash</p><p className="mt-1 text-2xl font-semibold tabular-nums">{lkr(day.by_method.find((row) => row.method === "cash")?.amount)}</p></Card>
+          <Card><p className="text-sm text-slate-500">Present today</p><p className="mt-1 text-2xl font-semibold tabular-nums">{day.attendance}</p></Card>
         </div>
       ) : null}
-      <form onSubmit={submit} className="mb-8 grid gap-4 rounded-2xl border border-line bg-card p-5 md:grid-cols-2">
+      <form onSubmit={submit} className="mb-8 grid gap-4 rounded-lg border border-line bg-white p-5 shadow-sm md:grid-cols-2">
         {error instanceof ApiError ? <div className="md:col-span-2"><Notice>{error.message}</Notice></div> : null}
         <Field label="Student" error={fieldError(error, "student_id")}>
           <Select name="student_id" required value={studentId} onChange={(event) => setStudentId(event.target.value)}>
@@ -113,25 +113,29 @@ export default function FeesPage() {
         <Field label="Notes"><TextInput name="notes" /></Field>
         <div className="md:col-span-2"><Button type="submit">Record payment</Button></div>
       </form>
-      <div className="overflow-hidden rounded-2xl border border-line bg-card">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-paper text-ink/60">
+      <div className="overflow-x-auto rounded-lg border border-line bg-white shadow-sm">
+        <table className="w-full min-w-[48rem] text-left text-sm">
+          <thead className="border-b border-line bg-slate-50 text-xs font-medium uppercase tracking-wide text-slate-500">
             <tr>
-              <th className="px-4 py-3 font-medium">Student</th>
-              <th className="px-4 py-3 font-medium">Fee</th>
-              <th className="px-4 py-3 font-medium">Method</th>
-              <th className="px-4 py-3 font-medium">Amount</th>
-              <th className="px-4 py-3 font-medium">Commission</th>
+              <th className="px-4 py-3">Student</th>
+              <th className="px-4 py-3">Fee</th>
+              <th className="px-4 py-3">Method</th>
+              <th className="px-4 py-3">Amount</th>
+              <th className="px-4 py-3">Teacher</th>
+              <th className="px-4 py-3">Institute</th>
+              <th className="px-4 py-3">Platform</th>
             </tr>
           </thead>
           <tbody>
             {payments.map((payment) => (
               <tr key={payment.id} className="border-t border-line">
-                <td className="px-4 py-3">{payment.student?.full_name}<div className="text-ink/50">{payment.paid_on}</div></td>
+                <td className="px-4 py-3">{payment.student?.full_name}<div className="text-slate-500">{payment.paid_on}</div></td>
                 <td className="px-4 py-3">{payment.class?.name ?? titleCase(payment.fee_kind)}</td>
                 <td className="px-4 py-3">{titleCase(payment.method)}</td>
-                <td className="px-4 py-3">{lkr(payment.amount)}</td>
-                <td className="px-4 py-3">{payment.commission ? lkr(payment.commission.commission_amount) : "—"}</td>
+                <td className="px-4 py-3 tabular-nums">{lkr(payment.amount)}</td>
+                <td className="px-4 py-3 tabular-nums">{payment.share ? `${lkr(payment.share.teacher_amount)} · ${payment.share.teacher_percent}%` : "—"}</td>
+                <td className="px-4 py-3 tabular-nums">{payment.share ? lkr(payment.share.institute_net) : "—"}</td>
+                <td className="px-4 py-3 tabular-nums">{payment.commission ? lkr(payment.commission.commission_amount) : "—"}</td>
               </tr>
             ))}
           </tbody>

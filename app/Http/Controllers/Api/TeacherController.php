@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Enums\PayoutBasis;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
@@ -22,7 +21,8 @@ class TeacherController extends Controller
             ->where('tenant_id', $request->user()->tenant_id)
             ->where('role', UserRole::Teacher)
             ->when($request->user()->isTeacher(), fn ($query) => $query->whereKey($request->user()->id))
-            ->withCount('classes')
+            ->with(['classes' => fn ($query) => $query->where('status', 'active')->orderBy('grade')->orderBy('name')])
+            ->withCount(['classes' => fn ($query) => $query->where('status', 'active')])
             ->orderBy('name')
             ->get();
 
@@ -43,8 +43,6 @@ class TeacherController extends Controller
             'password' => $data['password'],
             'role' => UserRole::Teacher,
             'status' => 'active',
-            'payout_basis' => $data['payout_basis'],
-            'payout_rate' => $data['payout_rate'],
         ]);
 
         return new UserResource($teacher);
@@ -61,9 +59,7 @@ class TeacherController extends Controller
             'name' => $data['name'],
             'email' => $data['email'],
             'phone' => SriLankanPhone::normalize($data['phone'] ?? null),
-            'payout_basis' => $data['payout_basis'],
-            'payout_rate' => $data['payout_rate'],
-            'status' => $data['status'],
+            'status' => $data['status'] ?? $teacher->status,
         ]);
 
         if (! empty($data['password'])) {
@@ -83,8 +79,6 @@ class TeacherController extends Controller
             'email' => ['required', 'email', 'max:160', Rule::unique('users', 'email')->ignore($teacher?->id)],
             'phone' => ['nullable', 'string', 'max:20'],
             'password' => [$teacher ? 'nullable' : 'required', 'string', 'min:8'],
-            'payout_basis' => ['required', Rule::enum(PayoutBasis::class)],
-            'payout_rate' => ['required', 'numeric', 'min:0'],
             'status' => ['sometimes', Rule::in(['active', 'inactive'])],
         ]);
     }

@@ -75,7 +75,7 @@ export default function InstituteDetailPage() {
         </Card>
       </div>
       <Card>
-        <h2 className="font-serif text-2xl">Setup fee · {lkr(institute.onboarding_fee)}</h2>
+        <h2 className="text-base font-semibold">Setup fee · {lkr(institute.onboarding_fee)}</h2>
         {institute.onboarding_paid_at ? (
           <p className="mt-2 text-sm text-ink/70">Paid by {titleCase(institute.onboarding_method)} {institute.onboarding_reference ? `· ${institute.onboarding_reference}` : ""}</p>
         ) : (
